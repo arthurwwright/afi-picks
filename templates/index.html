@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AFI Silver Picks for You</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f0f0f;
+      color: #e8e8e8;
+      padding: 2rem;
+    }
+
+    /* Header */
+    header { max-width: 960px; margin: 0 auto 1.5rem; }
+    header h1 { font-size: 1.8rem; color: #fff; }
+    header p { color: #888; margin-top: 0.3rem; font-size: 0.85rem; }
+    .updated { font-size: 0.75rem; color: #444; margin-top: 0.3rem; }
+
+    /* Week navigation */
+    .week-nav {
+      max-width: 960px;
+      margin: 0 auto 1.2rem;
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .week-btn {
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid #333;
+      background: #1a1a1a;
+      color: #999;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .week-btn:hover { border-color: #555; color: #ddd; }
+    .week-btn.active { background: #2a2a2a; border-color: #666; color: #fff; }
+
+    /* Tabs + filter bar */
+    .controls {
+      max-width: 960px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 0.3rem; }
+    .tab-btn {
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      border: 1px solid #333;
+      background: transparent;
+      color: #888;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: #ddd; border-color: #555; }
+    .tab-btn.active { background: #fff; color: #000; border-color: #fff; }
+    .divider { width: 1px; height: 24px; background: #333; }
+    .filter-btn {
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      border: 1px solid #333;
+      background: transparent;
+      color: #888;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { color: #ddd; border-color: #555; }
+    .filter-btn.active { background: #1a1a3a; color: #6d9dbf; border-color: #3a3a6a; }
+    .film-count { font-size: 0.78rem; color: #555; margin-left: auto; }
+
+    /* Film cards */
+    .films { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+    .film-card {
+      display: flex;
+      gap: 1.2rem;
+      background: #1a1a1a;
+      border-radius: 8px;
+      padding: 1rem;
+      border: 1px solid #2a2a2a;
+    }
+    .film-card.is-seen { border-color: #1e3020; }
+    .film-card.is-watchlisted { border-color: #1e1e35; }
+    .film-card img {
+      width: 75px; height: 112px; object-fit: cover;
+      border-radius: 4px; flex-shrink: 0; background: #2a2a2a;
+    }
+    .film-info { flex: 1; min-width: 0; }
+    .film-header { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+    .film-title { font-size: 1.05rem; font-weight: 600; color: #fff; }
+    .badge {
+      font-size: 0.68rem; padding: 0.12rem 0.45rem;
+      border-radius: 999px; font-weight: 500; white-space: nowrap;
+    }
+    .badge-seen { background: #1a3a1a; color: #6dbf6d; }
+    .badge-watchlist { background: #1a1a3a; color: #6d9dbf; }
+    .badge-theater { background: #1e1e1e; color: #777; border: 1px solid #333; }
+    .your-rating { font-size: 0.82rem; color: #f5c518; margin-top: 0.15rem; }
+    .your-rating span { font-size: 0.72rem; color: #666; }
+    .film-meta { font-size: 0.78rem; color: #777; margin-top: 0.2rem; }
+    .film-overview { font-size: 0.8rem; color: #888; margin-top: 0.4rem; line-height: 1.5; }
+    .claude-reason { font-size: 0.8rem; color: #7aafcf; margin-top: 0.4rem; font-style: italic; }
+    .genres { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.4rem; }
+    .genre-tag {
+      font-size: 0.68rem; background: #242424; color: #999;
+      padding: 0.12rem 0.45rem; border-radius: 999px;
+    }
+
+    /* Showtimes */
+    .showtimes { margin-top: 0.7rem; }
+    .showtime-group { margin-bottom: 0.4rem; }
+    .showtime-format { font-size: 0.7rem; color: #d4a843; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.15rem; }
+    .showtime-date { font-size: 0.72rem; color: #777; margin-top: 0.15rem; }
+    .showtime-times { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.15rem; }
+    .showtime-pill {
+      font-size: 0.7rem; background: #222; color: #bbb;
+      padding: 0.18rem 0.45rem; border-radius: 4px; border: 1px solid #2e2e2e;
+    }
+
+    /* Score bar */
+    .score-bar { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.7rem; }
+    .score-label { font-size: 0.7rem; color: #555; width: 4.5rem; }
+    .score-track { flex: 1; height: 4px; background: #252525; border-radius: 2px; max-width: 160px; }
+    .score-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #4a9eff, #a855f7); }
+    .score-value { font-size: 0.7rem; color: #555; }
+
+    .no-films { color: #555; text-align: center; padding: 3rem; }
+    a.refresh-link { color: #4a9eff; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Local Cinema — Picks For You</h1>
+    <p>Films at AFI Silver and Suns Cinema, ranked by how well they match your Letterboxd taste profile.</p>
+    <p class="updated">Last updated: {{ updated }} · <a class="refresh-link" href="/refresh">Refresh now</a></p>
+  </header>
+
+  <!-- Week navigation -->
+  {% if weeks %}
+  <nav class="week-nav">
+    {% for week in weeks %}
+      <a href="/?week={{ week.index }}"
+         class="week-btn {% if week.index == week_index %}active{% endif %}">
+        {{ week.label }}
+      </a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  <!-- Tab + filter controls -->
+  <div class="controls">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="all">All</button>
+      <button class="tab-btn" data-tab="unseen">Not Seen</button>
+      <button class="tab-btn" data-tab="seen">Seen</button>
+    </div>
+    <div class="divider"></div>
+    <button class="filter-btn" id="watchlist-filter">Watchlist only</button>
+    <span class="film-count" id="film-count"></span>
+  </div>
+
+  <!-- Film list -->
+  <div class="films" id="film-list">
+    {% if films %}
+      {% for film in films %}
+      <div class="film-card {% if film.seen %}is-seen{% elif film.watchlisted %}is-watchlisted{% endif %}"
+           data-seen="{{ 'true' if film.seen else 'false' }}"
+           data-watchlisted="{{ 'true' if film.watchlisted else 'false' }}">
+
+        {% if film.poster_path %}
+          <img src="https://image.tmdb.org/t/p/w200{{ film.poster_path }}" alt="{{ film.title }}"/>
+        {% else %}
+          <img src="" alt="No poster"/>
+        {% endif %}
+
+        <div class="film-info">
+          <div class="film-header">
+            <span class="film-title">{{ film.title }}{% if film.year %} ({{ film.year }}){% endif %}</span>
+            {% if film.seen %}<span class="badge badge-seen">Seen</span>{% endif %}
+            {% if film.watchlisted and not film.seen %}<span class="badge badge-watchlist">Watchlist</span>{% endif %}
+            {% if film.theater %}<span class="badge badge-theater">{{ film.theater }}</span>{% endif %}
+          </div>
+
+          {% if film.your_rating %}
+          <div class="your-rating">
+            {% set r = film.your_rating %}
+            {% for i in range(r | int) %}★{% endfor %}{% if r % 1 >= 0.5 %}½{% endif %}
+            <span>your Letterboxd rating</span>
+          </div>
+          {% endif %}
+
+          <div class="film-meta">{% if film.director %}{{ film.director }}{% endif %}</div>
+
+          <div class="genres">
+            {% for genre in (film.genres or []) %}
+              <span class="genre-tag">{{ genre }}</span>
+            {% endfor %}
+          </div>
+
+          {% if film.claude_reason %}
+            <div class="claude-reason">{{ film.claude_reason }}</div>
+          {% elif film.overview %}
+            <div class="film-overview">{{ film.overview }}</div>
+          {% endif %}
+
+          {% if film.screenings %}
+          <div class="showtimes">
+            {% for screening in film.screenings %}
+              {% if screening.showtimes %}
+              <div class="showtime-group">
+                {% if screening.format %}<div class="showtime-format">{{ screening.format }}</div>{% endif %}
+                {% for st in screening.showtimes %}
+                  <div class="showtime-date">{{ st.date }}</div>
+                  <div class="showtime-times">
+                    {% for t in st.times %}<span class="showtime-pill">{{ t }}</span>{% endfor %}
+                  </div>
+                {% endfor %}
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          <div class="score-bar">
+            <span class="score-label">Match</span>
+            <div class="score-track">
+              <div class="score-fill" style="width: {{ film.score }}%"></div>
+            </div>
+            <span class="score-value">{{ film.score }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="no-films">No films with showtimes this week. <a class="refresh-link" href="/?week=1">Check next week →</a></div>
+    {% endif %}
+  </div>
+
+  <script>
+    const cards = Array.from(document.querySelectorAll('.film-card'));
+
+    // Restore saved filter state from localStorage
+    let activeTab = localStorage.getItem('afi_tab') || 'all';
+    let watchlistOnly = localStorage.getItem('afi_watchlist') === 'true';
+
+    function applyFilters() {
+      let visible = 0;
+      cards.forEach(card => {
+        const seen = card.dataset.seen === 'true';
+        const watchlisted = card.dataset.watchlisted === 'true';
+        const tabMatch = activeTab === 'all' || (activeTab === 'seen' && seen) || (activeTab === 'unseen' && !seen);
+        const watchlistMatch = !watchlistOnly || watchlisted;
+        const show = tabMatch && watchlistMatch;
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
+      });
+      document.getElementById('film-count').textContent =
+        visible === cards.length ? `${cards.length} films` : `${visible} of ${cards.length} films`;
+    }
+
+    // Restore UI state on load
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      if (btn.dataset.tab === activeTab) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+    if (watchlistOnly) document.getElementById('watchlist-filter').classList.add('active');
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        localStorage.setItem('afi_tab', activeTab);
+        applyFilters();
+      });
+    });
+
+    // Watchlist filter
+    document.getElementById('watchlist-filter').addEventListener('click', function() {
+      watchlistOnly = !watchlistOnly;
+      localStorage.setItem('afi_watchlist', watchlistOnly);
+      this.classList.toggle('active', watchlistOnly);
+      applyFilters();
+    });
+
+    applyFilters();
+  </script>
+
+</body>
+</html>

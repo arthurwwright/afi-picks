@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Setup — Local Cinema Picks</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f0f0f;
+      color: #e8e8e8;
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .container { max-width: 520px; width: 100%; }
+    h1 { font-size: 1.6rem; color: #fff; margin-bottom: 0.4rem; }
+    .subtitle { color: #666; font-size: 0.88rem; margin-bottom: 2rem; line-height: 1.5; }
+    .steps { margin-bottom: 2rem; }
+    .step { display: flex; gap: 1rem; margin-bottom: 1.2rem; align-items: flex-start; }
+    .step-num {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: #1e1e1e; border: 1px solid #333;
+      color: #666; font-size: 0.8rem; font-weight: 600;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 0.1rem;
+    }
+    .step-text { font-size: 0.88rem; color: #aaa; line-height: 1.5; }
+    .step-text a { color: #4a9eff; text-decoration: none; }
+    .step-text a:hover { text-decoration: underline; }
+    .upload-form {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+    .upload-form label {
+      display: block; font-size: 0.85rem; color: #999; margin-bottom: 0.6rem;
+    }
+    .file-input-wrapper {
+      border: 1px dashed #333;
+      border-radius: 6px;
+      padding: 1.5rem;
+      text-align: center;
+      margin-bottom: 1rem;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .file-input-wrapper:hover { border-color: #555; }
+    .file-input-wrapper input[type=file] {
+      display: none;
+    }
+    .file-label-text { font-size: 0.85rem; color: #666; }
+    .file-label-text strong { color: #aaa; }
+    #file-name { font-size: 0.8rem; color: #4a9eff; margin-top: 0.4rem; display: none; }
+    .submit-btn {
+      width: 100%;
+      padding: 0.65rem;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .submit-btn:hover { opacity: 0.85; }
+    .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    {% if error %}
+    .error {
+      background: #2a1a1a; border: 1px solid #5a2a2a;
+      border-radius: 6px; padding: 0.8rem 1rem;
+      font-size: 0.83rem; color: #cf6a6a;
+      margin-bottom: 1rem;
+    }
+    {% endif %}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Setup</h1>
+    <p class="subtitle">Upload your Letterboxd data to get personalized recommendations.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          Go to <a href="https://letterboxd.com/settings/data/" target="_blank">letterboxd.com/settings/data</a>
+          and click <strong>Export Your Data</strong>.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          Download the ZIP file that arrives in your email (keep it as a ZIP — don't unzip it).
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          Upload it below. The site will rebuild your taste profile and rank current films.
+          This takes a few minutes.
+        </div>
+      </div>
+    </div>
+
+    <div class="upload-form">
+      {% if error %}
+      <div class="error">{{ error }}</div>
+      {% endif %}
+
+      <form method="POST" enctype="multipart/form-data" id="upload-form">
+        <label>Letterboxd export ZIP</label>
+        <div class="file-input-wrapper" onclick="document.getElementById('zip-input').click()">
+          <input type="file" id="zip-input" name="letterboxd_zip" accept=".zip" required>
+          <div class="file-label-text"><strong>Click to choose file</strong> or drag and drop</div>
+          <div id="file-name"></div>
+        </div>
+        <button type="submit" class="submit-btn" id="submit-btn">Upload and Build Profile</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const input = document.getElementById('zip-input');
+    const fileNameEl = document.getElementById('file-name');
+    const submitBtn = document.getElementById('submit-btn');
+
+    input.addEventListener('change', () => {
+      if (input.files.length) {
+        fileNameEl.textContent = input.files[0].name;
+        fileNameEl.style.display = 'block';
+      }
+    });
+
+    document.getElementById('upload-form').addEventListener('submit', () => {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Uploading…';
+    });
+  </script>
+</body>
+</html>
